@@ -1,0 +1,103 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rose Buds Mathematics Quiz | Premium Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; background: radial-gradient(circle at top left, #1a1a2e, #16213e); color: white; min-height: 100vh; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; }
+        .timer-ring { stroke-dasharray: 283; transition: stroke-dashoffset 1s linear; }
+    </style>
+</head>
+<body>
+    <div id="app" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <!-- Login View -->
+        <div id="login-view" class="glass p-8 w-full max-w-md text-center">
+            <h1 class="text-3xl font-bold mb-2">ROSE BUDS ENGLISH SCHOOL</h1>
+            <p class="text-blue-400 mb-6">Summer Vacation Mathematics Quiz</p>
+            <input id="name" type="text" placeholder="Student Name" class="w-full p-3 mb-4 rounded-lg bg-white/10 border border-white/20 outline-none">
+            <input id="class" type="text" placeholder="Class" class="w-full p-3 mb-4 rounded-lg bg-white/10 border border-white/20 outline-none">
+            <input id="roll" type="text" placeholder="Roll Number" class="w-full p-3 mb-4 rounded-lg bg-white/10 border border-white/20 outline-none">
+            <input id="section" type="text" placeholder="Section" class="w-full p-3 mb-6 rounded-lg bg-white/10 border border-white/20 outline-none">
+            <button onclick="startQuiz()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold transition">Start Quiz</button>
+        </div>
+
+        <!-- Quiz View -->
+        <div id="quiz-view" class="hidden w-full max-w-2xl glass p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span id="q-counter">Q: 1/100</span>
+                <div class="relative w-16 h-16">
+                    <svg class="w-full h-full"><circle cx="32" cy="32" r="28" stroke="white" stroke-width="4" fill="none" opacity="0.2"/><circle id="timer-circle" class="timer-ring" cx="32" cy="32" r="28" stroke="#3b82f6" stroke-width="4" fill="none" transform="rotate(-90 32 32)"/>
+                    </svg>
+                    <span id="timer-text" class="absolute inset-0 flex items-center justify-center font-bold">180</span>
+                </div>
+            </div>
+            <div id="question" class="text-xl font-semibold mb-6">Loading question...</div>
+            <div id="options" class="grid gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        let userData = {}, currentQ = 0, score = 0, timer = 180, interval;
+        const questions = Array.from({length: 100}, (_, i) => ({ q: `Math Question ${i+1}`, options: ['A', 'B', 'C', 'D'], answer: 0 }));
+
+        function speak(text) {
+            const msg = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(msg);
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('name').value;
+            if (['Test', 'Demo', 'ABC', '12345'].includes(name)) {
+                alert('⚠ Please enter a valid student name.');
+                return;
+            }
+            userData = { name, class: document.getElementById('class').value, roll: document.getElementById('roll').value };
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            speak("Welcome to Rose Buds English School Summer Vacation Mathematics Quiz. Best of luck.");
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            timer = 180;
+            const q = questions[currentQ];
+            document.getElementById('question').innerText = q.q;
+            const ops = document.getElementById('options');
+            ops.innerHTML = '';
+            q.options.forEach((o, i) => {
+                ops.innerHTML += `<button onclick="check(${i})" class="p-4 rounded-lg bg-white/5 hover:bg-white/20 transition">${o}</button>`;
+            });
+            interval = setInterval(() => {
+                timer--;
+                document.getElementById('timer-text').innerText = timer;
+                if(timer <= 0) { clearInterval(interval); next(); }
+            }, 1000);
+        }
+
+        function next() {
+            currentQ++;
+            if (currentQ < 100) loadQuestion();
+            else showResult();
+        }
+
+        function check(idx) {
+            clearInterval(interval);
+            if (idx === questions[currentQ].answer) { score++; speak("Excellent"); }
+            else speak("Try the next question");
+            next();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) alert("⚠ Please stay on the quiz page.");
+        });
+    </script>
+</body>
+</html>
+
+```
